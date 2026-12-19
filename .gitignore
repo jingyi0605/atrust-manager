@@ -1,0 +1,19 @@
+# 构建产物
+build/bin/
+build/workbench-preview.png
+*.exe
+*.exe~
+*.app
+
+# 依赖
+frontend/node_modules/
+frontend/dist/
+frontend/package.json.md5
+
+# 本地配置
+.atrust-manager/
+*.local
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工作台预览 · aTrust Manager</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import './src/style.css'
+      import { renderWorkbenchPreview } from './src/workbench.js'
+
+      app.innerHTML = `
+      <div class="app">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="logo">aT</div>
+            <div><h1>aTrust Manager</h1><p>多实例隧道控制台</p></div>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>工作台</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>服务器</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>运行日志</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>网络测试</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="7" cy="6" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>路由表</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>Clash 配置</button>
+            <button><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>关于</button>
+          </nav>
+          <div class="foot">v1.0.0<br>zju-connect 已就绪</div>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div><h2>工作台</h2><div class="sub">已拨号零信任节点提供的资源，点击即可在浏览器中打开</div></div>
+            <div></div>
+          </header>
+          <div class="content" id="content"></div>
+        </div>
+      </div>`
+
+      const data = {
+        configuredCount: 3,
+        connectingCount: 1,
+        nodes: [
+          { id: 'n1', name: 'corp-a', host: 'vpn.corp-a.example.com:4430', phase: 'running', virtualIp: '20.0.0.3', resourceCount: 8, openableCount: 5 },
+          { id: 'n2', name: 'corp-b', host: 'vpn.corp-b.example.com:443', phase: 'running', virtualIp: '20.0.0.8', resourceCount: 5, openableCount: 3 }
+        ],
+        resources: [
+          { id: 'n1|domain|oa.corp-a.example.com|443-443|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'domain', target: 'oa.corp-a.example.com', host: 'oa.corp-a.example.com', protocol: 'tcp', portMin: 443, portMax: 443, scheme: 'https', url: 'https://oa.corp-a.example.com', openable: true, note: '' },
+          { id: 'n1|domain|git.corp-a.example.com|8080-8080|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'domain', target: 'git.corp-a.example.com', host: 'git.corp-a.example.com', protocol: 'tcp', portMin: 8080, portMax: 8080, scheme: 'http', url: 'http://git.corp-a.example.com:8080', openable: true, note: '' },
+          { id: 'n1|ip|10.10.1.10|443-443|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'ip', target: '10.10.1.10', host: '10.10.1.10', protocol: 'tcp', portMin: 443, portMax: 443, scheme: 'https', url: 'https://10.10.1.10', openable: true, note: '' },
+          { id: 'n1|ip|10.10.2.31|80-80|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'ip', target: '10.10.2.31', host: '10.10.2.31', protocol: 'tcp', portMin: 80, portMax: 80, scheme: 'http', url: 'http://10.10.2.31', openable: true, note: '' },
+          { id: 'n1|ip|10.10.2.2|8080-8080|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'ip', target: '10.10.2.2', host: '10.10.2.2', protocol: 'tcp', portMin: 8080, portMax: 8080, scheme: 'http', url: 'http://10.10.2.2:8080', openable: true, note: '' },
+          { id: 'n1|ip|10.10.2.51|22-22|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'ip', target: '10.10.2.51', host: '10.10.2.51', protocol: 'tcp', portMin: 22, portMax: 22, scheme: '', url: '', openable: false, note: '端口 22 非 Web 服务，建议使用专用客户端访问' },
+          { id: 'n1|cidr|10.13.0.0/16|1-65535|tcp', nodeId: 'n1', nodeName: 'corp-a', kind: 'cidr', target: '10.13.0.0/16', host: '', protocol: 'tcp', portMin: 1, portMax: 65535, scheme: '', url: '', openable: false, note: '网段资源，包含多个地址，无法直接在浏览器打开' },
+          { id: 'n1|range|10.0.0.1 ~ 10.0.0.9|1-65535|all', nodeId: 'n1', nodeName: 'corp-a', kind: 'range', target: '10.0.0.1 ~ 10.0.0.9', host: '', protocol: 'all', portMin: 1, portMax: 65535, scheme: '', url: '', openable: false, note: '网段资源，包含多个地址，无法直接在浏览器打开' },
+          { id: 'n2|domain|portal.corp-b.example.com|443-443|tcp', nodeId: 'n2', nodeName: 'corp-b', kind: 'domain', target: 'portal.corp-b.example.com', host: 'portal.corp-b.example.com', protocol: 'tcp', portMin: 443, portMax: 443, scheme: 'https', url: 'https://portal.corp-b.example.com', openable: true, note: '' },
+          { id: 'n2|domain|wiki.corp-b.example.com|443-443|tcp', nodeId: 'n2', nodeName: 'corp-b', kind: 'domain', target: 'wiki.corp-b.example.com', host: 'wiki.corp-b.example.com', protocol: 'tcp', portMin: 443, portMax: 443, scheme: 'https', url: 'https://wiki.corp-b.example.com', openable: true, note: '' },
+          { id: 'n2|ip|172.16.8.20|8443-8443|tcp', nodeId: 'n2', nodeName: 'corp-b', kind: 'ip', target: '172.16.8.20', host: '172.16.8.20', protocol: 'tcp', portMin: 8443, portMax: 8443, scheme: 'https', url: 'https://172.16.8.20:8443', openable: true, note: '' },
+          { id: 'n2|ip|172.16.8.21|3306-3306|tcp', nodeId: 'n2', nodeName: 'corp-b', kind: 'ip', target: '172.16.8.21', host: '172.16.8.21', protocol: 'tcp', portMin: 3306, portMax: 3306, scheme: '', url: '', openable: false, note: '端口 3306 非 Web 服务，建议使用专用客户端访问' },
+          { id: 'n2|cidr|172.16.0.0/20|1-65535|tcp', nodeId: 'n2', nodeName: 'corp-b', kind: 'cidr', target: '172.16.0.0/20', host: '', protocol: 'tcp', portMin: 1, portMax: 65535, scheme: '', url: '', openable: false, note: '网段资源，包含多个地址，无法直接在浏览器打开' }
+        ]
+      }
+      renderWorkbenchPreview(document.getElementById('content'), data)
+    </script>
+  </body>
+</html>

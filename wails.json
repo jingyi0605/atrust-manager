@@ -1,0 +1,16 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "atrust-manager",
+  "outputfilename": "atrust-manager",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "aTrust Manager"
+  },
+  "info": {
+    "productName": "aTrust Manager",
+    "comments": "多实例 aTrust 隧道管理器"
+  }
+}
